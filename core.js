@@ -1,7 +1,9 @@
 // Pure DOM logic. No chrome.* calls here, so any platform can reuse it.
 (function (ns) {
   const S = ns.SELECTORS;
+  const CLICK_COOLDOWN_MS = 1000;
   let clicked = new WeakSet();
+  let lastClickAt = 0;
 
   function findPlayer() {
     for (const sel of S.player) {
@@ -12,7 +14,11 @@
   }
 
   function isAdShowing(player) {
-    return !!player && player.classList.contains(S.adShowingClass);
+    if (!player) return false;
+    for (const c of S.adClasses) {
+      if (player.classList.contains(c)) return true;
+    }
+    return !!player.querySelector(S.adOverlay);
   }
 
   function isClickable(el) {
@@ -36,10 +42,20 @@
   }
 
   function tryClick(root) {
-    const btn = findSkipButton(root);
-    if (!btn) return false;
-    clicked.add(btn);
-    btn.click();
+    const now = Date.now();
+    if (now - lastClickAt < CLICK_COOLDOWN_MS) return false;
+
+    const found = findSkipButton(root);
+    if (!found) return false;
+
+    // If we matched a wrapper, click the real <button> inside it
+    const target =
+      found.tagName === 'BUTTON' ? found : found.querySelector('button') || found;
+
+    clicked.add(found);
+    clicked.add(target);
+    lastClickAt = now;
+    target.click();
     return true;
   }
 
