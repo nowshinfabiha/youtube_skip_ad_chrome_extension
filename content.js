@@ -1,6 +1,6 @@
 // Observer setup + navigation handling. Uses core.js and platform.js.
 (function (ns) {
-  const DEBUG = true; // set true while developing
+  const DEBUG = false; // set true while developing
   const FALLBACK_INTERVAL_MS = 700;
   const CHECK_DELAY_MS = 50;
   const ATTACH_RETRY_MS = 500;
@@ -47,8 +47,9 @@
       if (!enabled || !player) return;
 
       // Always look for the button (cheap), don't depend only on the ad class
-      if (ns.core.tryClick(player)) {
-        log('skip button clicked');
+      const clickedEl = ns.core.tryClick(player);
+      if (clickedEl) {
+        log('skip button clicked ->', clickedEl.tagName, '| id=' + clickedEl.id, '| class=' + String(clickedEl.className));
         ns.platform.incrementSkipCount();
       }
 
