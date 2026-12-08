@@ -3,7 +3,7 @@
 window.YTAS = window.YTAS || {};
 
 window.YTAS.SELECTORS = {
-  // The video player container (checked in order)
+  // The video player container (checked in order). No 'body' fallback on purpose.
   player: ['#movie_player', '.html5-video-player'],
 
   // Classes added to the player while an ad is showing
@@ -12,16 +12,14 @@ window.YTAS.SELECTORS = {
   // Present while the newer ad overlay is rendered
   adOverlay: '.ytp-ad-player-overlay-layout, .ytp-ad-player-overlay',
 
-  // Candidate Skip Ad buttons, specific first, broad patterns last.
-  // The new YouTube UI uses ids like "skip-button:2" and classes with "skip".
+  // Skip Ad buttons. Searched ONLY inside the player while an ad is showing.
+  // Do NOT add generic patterns like button[aria-label*="Skip"]: they match
+  // YouTube's "Skip navigation" link on the page.
   skipButton: [
     '.ytp-skip-ad-button',
     '.ytp-ad-skip-button-modern',
     '.ytp-ad-skip-button',
     '.ytp-ad-skip-button-container button',
-    '[id^="skip-button"]',
-    'button[class*="skip-button"]',
-    '[class*="skip-ad"] button',
-    '[class*="skip-button"]'
+    'button[id^="skip-button"]'
   ]
 };

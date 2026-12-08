@@ -37,7 +37,7 @@
   function isClickable(el, root) {
     if (!el || el.disabled) return false;
     if (el.getAttribute('aria-disabled') === 'true') return false;
-    if (/disabled/i.test(el.className && el.className.toString())) return false;
+    if (/disabled/i.test(String(el.className || ''))) return false;
     if (el.closest('[aria-hidden="true"]')) return false;
 
     const style = getComputedStyle(el);
@@ -51,8 +51,9 @@
     return effectiveOpacity(el, root) >= MIN_OPACITY;
   }
 
-  // Returns the first visible, fully enabled skip button
+  // First visible, fully enabled skip button INSIDE the player
   function findSkipButton(root) {
+    if (!root) return null;
     for (const sel of S.skipButton) {
       const nodes = root.querySelectorAll(sel);
       for (const el of nodes) {
@@ -62,12 +63,13 @@
     return null;
   }
 
-  // Real <button> if possible (wrapper or inner icon -> the button itself)
+  // Real <button> if possible
   function resolveTarget(found) {
     return found.closest('button') || found.querySelector('button') || found;
   }
 
-  // Full pointer/mouse sequence at the element's center, like a real click
+  // Full pointer/mouse sequence at the element's center, like a real click.
+  // The sequence already contains the 'click' event, so no extra el.click().
   function fireClick(el) {
     const r = el.getBoundingClientRect();
     const x = r.left + r.width / 2;
@@ -79,6 +81,8 @@
       view: window,
       clientX: x,
       clientY: y,
+      screenX: x,
+      screenY: y,
       button: 0
     };
     const steps = [
@@ -94,7 +98,7 @@
       const init = Object.assign({ buttons }, base);
       const evt =
         type.startsWith('pointer') && typeof PointerEvent === 'function'
-          ? new PointerEvent(type, Object.assign({ pointerId: 1, isPrimary: true }, init))
+          ? new PointerEvent(type, Object.assign({ pointerId: 1, pointerType: 'mouse', isPrimary: true }, init))
           : new MouseEvent(type, init);
       el.dispatchEvent(evt);
     }

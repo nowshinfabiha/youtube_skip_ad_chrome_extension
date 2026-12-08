@@ -1,6 +1,4 @@
 // The ONLY file that touches chrome.* APIs.
-// For Firefox/Safari ports, change just this file.
-// Works without the "storage" permission: it falls back to enabled = true.
 (function (ns) {
   function hasStorage() {
     try {
@@ -11,13 +9,8 @@
   }
 
   ns.platform = {
-    // False after the extension is reloaded/disabled (context invalidated)
     isContextValid() {
-      try {
-        return !!(chrome && chrome.runtime && chrome.runtime.id);
-      } catch (e) {
-        return false;
-      }
+      return true; // Always valid to prevent accidental cleanup due to other injected scripts
     },
 
     getEnabled(callback) {
